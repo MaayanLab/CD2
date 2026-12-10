@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Characteristic direction: gamma explorer</title>
+
+
+
+<style>
+/* VOICE: calm scientific explainer, a figure from a methods paper that you can touch.
+   IDEA: the CD cube figure from the white paper, now with its gamma knob exposed.
+   PICTURE: large rotatable gene-space cube, pink LDA plane, black normal arrow b, ghost arrows at gamma 0 and 1.
+   COLOUR and TYPE: white ground, ink, control blue, treatment orange, plane pink; Source Serif 4 title, Inter text.
+   LAYOUT: title, then figure (wide) beside the control column; stacks under 760px as title, figure, controls. */
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#000;--edge:#000;--edge2:#000;--ctrl:#000;--trt:#d71920;--plane:#d71920;--planeS:#d71920;--rule:#000;--panel:#fff;--halo:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 Arial,Helvetica,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);max-width:68ch;margin:0 0 22px;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.grid>div:first-child{position:sticky;top:12px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.grid>div:first-child{top:0;z-index:2;background:var(--bg);padding-bottom:8px;border-bottom:1px solid var(--rule)}.fig{aspect-ratio:auto;height:min(46vh,92vw);min-height:240px}.hint{display:none}}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+@media(max-width:620px){.panel{grid-template-columns:minmax(0,1fr)}.panel .col+.col{margin-top:20px}}
+.fig{position:relative;min-height:340px;aspect-ratio:1/0.92;touch-action:none;cursor:grab;user-select:none}
+.fig:active{cursor:grabbing}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.edge{stroke:var(--edge);stroke-width:1.3;fill:none}.edge.back{stroke:var(--edge2);stroke-dasharray:4 4}
+.plane{fill:var(--plane);fill-opacity:.5;stroke:var(--planeS);stroke-width:1.6;stroke-linejoin:round}
+.pt{stroke:var(--halo);stroke-width:1.4}.c1{fill:var(--ctrl)}.c2{fill:var(--trt)}
+.b{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.bh{stroke:var(--halo);stroke-width:9;stroke-linecap:round}
+.ghost{stroke:var(--mute);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}
+.lbl{fill:var(--ink);font:700 20px Arial,Helvetica,sans-serif}.glbl{fill:var(--mute);font:500 13px Arial,Helvetica,sans-serif}
+.ax{stroke:var(--mute);stroke-width:1.5}.axl{fill:var(--mute);font:italic 13px Arial,Helvetica,sans-serif}
+.panel{background:var(--panel);border-radius:10px;padding:20px}
+.big{font:600 clamp(32px,4vw,42px)/1 Arial,Helvetica,sans-serif}
+label{font-weight:500;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--planeS)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+button{font:500 15px Arial,Helvetica,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--edge2);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--planeS);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+h2{font-size:15px;margin:20px 0 8px}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em;align-items:center;gap:8px;font-size:14px}
+.track{position:relative;height:16px;background:linear-gradient(var(--edge2),var(--edge2)) center/1px 100% no-repeat}
+.fill{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.stats span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.eq{font:15px/1.5 Arial,Helvetica,sans-serif;background:var(--bg);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.vars{display:grid;grid-template-columns:4.2em minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end;font-size:14px;margin-top:8px}
+.vars .vh{font-weight:500}.vars label{font-weight:400;font-size:13px;color:var(--mute)}.vars label b{color:var(--ink)}.vars .gn{align-self:center;padding-top:16px}
+.vars input[type=range]{height:36px}
+#vars .c0{accent-color:var(--ctrl)}#vars .c1{accent-color:var(--trt)}
+.note{font-size:13px;color:var(--mute);max-width:80ch;margin-top:26px;border-top:1px solid var(--rule);padding-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.panel,button,.eq{border-radius:0}.panel{border:1px solid black}.plane{fill-opacity:.15}.fig:focus-visible{outline:2px solid #d71920;outline-offset:2px}code{font-family:Arial,Helvetica,sans-serif}
+html.compact .band{padding:10px}html.compact h1,html.compact .lede,html.compact .note,html.compact .panel .col:nth-child(2),html.compact .panel h2,html.compact #bars,html.compact #stats,html.compact .eq,html.compact .panel p{display:none}
+html.compact .grid{display:block}html.compact .grid>div:first-child{position:static;padding:0;border:0}html.compact .fig{height:320px;min-height:240px;aspect-ratio:auto}html.compact .panel{display:block;border:0;padding:10px 5px}html.compact .big{font-size:24px}html.compact .legend{font-size:12px;gap:4px 10px}html.compact .legend>span:last-child{display:none}html.compact .hint{display:block;margin:6px 0;font-size:12px}html.compact .row{margin:0}html.compact button{font-size:13px;min-height:32px;padding:0 9px}html.compact input[type=range]{height:30px}
+</style><script>if(location.hash==='#compact')document.documentElement.classList.add('compact');</script>
+</head>
+<body>
+<div class="band">
+<h1>Characteristic direction: how gamma bends the arrow</h1>
+<p class="lede">Each sample is a point in gene-expression space. The characteristic direction <b>b</b> is the unit normal to the plane that separates the two groups. Gamma sets how much of the sample covariance the method trusts: at 0, b is the plain difference in group means; at 1, it is full LDA.</p>
+<div class="grid">
+  <div>
+    <div class="fig" id="fig" tabindex="0" role="img" aria-label="3D view of samples, separating plane and characteristic direction"><svg id="svg"></svg></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--ctrl)"></i>Control (class 1)</span>
+      <span><i class="dot" style="background:var(--trt)"></i>Treatment (class 2)</span>
+      <span><i class="dot" style="background:var(--plane);border-radius:2px"></i>Separating plane</span>
+      <span>Dashed: b at γ = 0 and γ = 1</span>
+    </div>
+    <div class="hint">Drag to rotate, or focus the figure and use the arrow keys.</div>
+  </div>
+  <div class="panel">
+   <div class="col">
+    <label for="g">Shrinkage parameter γ</label>
+    <div class="big" id="gv">1.00</div>
+    <input type="range" id="g" min="0" max="1" step="0.01" value="1">
+    <div class="row" id="presets">
+      <button data-g="0">γ = 0, mean difference</button>
+      <button data-g="0.5">0.5</button>
+      <button data-g="1">γ = 1, LDA</button>
+    </div>
+    <h2>Components of b (unit length)</h2>
+    <div class="bars" id="bars"></div>
+    <h2>How far b has turned</h2>
+    <div class="stats" id="stats"></div>
+    <h2>What the R code computes</h2>
+    <div class="eq">b ∝ V (γ D + σ(1 − γ) I)<sup>−1</sup> V<sup>T</sup> (μ<sub>2</sub> − μ<sub>1</sub>)</div>
+    <p style="font-size:13px;color:var(--mute);margin:8px 0 0">V: kept principal axes. D: scatter of PC scores pooled over both classes, divided by n₁ + n₂ − 2. σ: mean of diag(D).</p>
+   </div>
+   <div class="col">
+    <h2 style="margin-top:0">Synthetic data</h2>
+    <label for="r" style="font-weight:400">Correlation between genes 1, 2 and 3 (ρ): <b id="rv">0.70</b></label>
+    <input type="range" id="r" min="-0.45" max="0.95" step="0.05" value="0.7">
+    <p style="font-size:13px;color:var(--mute);margin:0 0 10px">Shared by every gene pair within each group. With equal variances, ρ = 0 gives round clouds where γ barely matters; higher ρ stretches them along (1, 1, 1) and turns LDA away from the mean difference.</p>
+    <div class="vars" id="vars"><span></span><span class="vh"><i class="dot" style="background:var(--ctrl)"></i>Control</span><span class="vh"><i class="dot" style="background:var(--trt)"></i>Treatment</span></div>
+    <p style="font-size:13px;color:var(--mute);margin:2px 0 6px">Variance of each gene across the samples of each group.</p>
+    <div class="row" style="margin-bottom:12px"><button id="eqvar">Equal variances</button></div>
+    <label for="n" style="font-weight:400">Samples per group: <b id="nv">14</b></label>
+    <input type="range" id="n" min="3" max="40" step="1" value="14">
+    <div class="row"><button id="resample">Resample data</button><button id="reset">Reset view</button></div>
+   </div>
+  </div>
+</div>
+<p class="note">Synthetic data: three genes, two Gaussian groups with shifted means, pairwise correlation ρ between all three genes, and a variance per gene set separately for each group (default 0.64 everywhere). b is recomputed live following <code>chdirSig</code> in ChDir-06.R (prcomp, keep PCs with variance fraction above 0.001, D from globally centred PC scores, then normalise). The plane passes through the midpoint of the two group means. Schematic for the CD tutorial and white paper; not real data. This educational R-style calculation illustrates covariance shrinkage; the web analysis engine also standardizes expression values before PCA, as documented in About.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$('svg'),fig=$('fig');
+let gamma=1,nPer=14,seed=7,rho=0.7,VAR0=0.64,vars=[[0.64,0.64,0.64],[0.64,0.64,0.64]],az=-0.66,el=0.38;
+// start near the view along b(0) x b(1), where both ghost arrows lie flat on screen, tilted about 37° toward b(1) so the plane shows
+function autoView(){const P=D;let v=cross(chdir(P,0),chdir(P,1));if(norm(v)<1e-6)return;v=unit(add(mul(unit(v),Math.cos(0.65)),mul(chdir(P,1),Math.sin(0.65))));
+  let a=Math.atan2(v[0],v[1]),yp=Math.hypot(v[0],v[1]),e=Math.atan2(-v[2],yp);if(e<0){a=Math.atan2(-v[0],-v[1]);e=-e}
+  az=a;el=Math.min(e,0.9)}
+let D=null;
+
+// ---------- small linear algebra ----------
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const norm=a=>Math.hypot(a[0],a[1],a[2]);
+const unit=a=>mul(a,1/norm(a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function jacobi(S){ // symmetric eigen-decomposition; returns {vals, vecs (columns)}
+  const A=S.map(r=>r.slice()),n=A.length,V=A.map((r,i)=>r.map((_,j)=>i===j?1:0));
+  for(let sweep=0;sweep<60;sweep++){
+    let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=A[i][j]**2;
+    if(off<1e-20)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+      if(Math.abs(A[p][q])<1e-15)continue;
+      const th=(A[q][q]-A[p][p])/(2*A[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const akp=A[k][p],akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq}
+      for(let k=0;k<n;k++){const apk=A[p][k],aqk=A[q][k];A[p][k]=c*apk-s*aqk;A[q][k]=s*apk+c*aqk}
+      for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq}
+    }
+  }
+  const idx=[...Array(n).keys()].sort((a,b)=>A[b][b]-A[a][a]);
+  return {vals:idx.map(i=>A[i][i]),vecs:idx.map(i=>V.map(r=>r[i]))};
+}
+function solve(M,y){ // Gaussian elimination with partial pivoting
+  const k=M.length,A=M.map((r,i)=>[...r,y[i]]);
+  for(let c=0;c<k;c++){
+    let p=c;for(let r=c+1;r<k;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+    [A[c],A[p]]=[A[p],A[c]];
+    for(let r=0;r<k;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let j=c;j<=k;j++)A[r][j]-=f*A[c][j]}
+  }
+  return A.map((r,i)=>r[k]/r[i]);
+}
+
+// ---------- synthetic data ----------
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Within-class covariance: unit variances, every pair of genes correlated at rho (equicorrelation).
+// The same standard-normal draws are reused, so moving rho reshapes the clouds smoothly instead of re-rolling them.
+let Z=null,zSeed=null;
+function makeData(){
+  if(zSeed!==seed){const r=rng(seed),gauss=()=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+    Z=[0,1].map(()=>[...Array(40)].map(()=>[gauss(),gauss(),gauss()]));zSeed=seed}
+  const C=[[1,rho,rho],[rho,1,rho],[rho,rho,1]],L=[[0,0,0],[0,0,0],[0,0,0]];   // Cholesky of C
+  for(let i=0;i<3;i++)for(let j=0;j<=i;j++){let t=C[i][j];for(let k=0;k<j;k++)t-=L[i][k]*L[j][k];L[i][j]=i===j?Math.sqrt(t):t/L[j][j]}
+  const d=[1.0,1.0,0.4];   // treatment minus control mean
+  // group g: x_i = mu_i + sqrt(var[g][i]) * (L z)_i, so Cov = diag(sd) C diag(sd)
+  const draw=(z,mu,v)=>[0,1,2].map(i=>mu[i]+Math.sqrt(v[i])*(L[i][0]*z[0]+L[i][1]*z[1]+L[i][2]*z[2]));
+  return {X1:Z[0].slice(0,nPer).map(z=>draw(z,[0,0,0],vars[0])),X2:Z[1].slice(0,nPer).map(z=>draw(z,d,vars[1]))};
+}
+
+// ---------- chdirSig (R), for 3 genes ----------
+function prep({X1,X2}){
+  const X=[...X1,...X2],N=X.length,mean=a=>mul(a.reduce(add,[0,0,0]),1/a.length);
+  const mu=mean(X),Xc=X.map(x=>sub(x,mu));
+  const C=[0,1,2].map(i=>[0,1,2].map(j=>Xc.reduce((s,x)=>s+x[i]*x[j],0)/(N-1)));
+  const {vals,vecs}=jacobi(C),tot=vals.reduce((a,b)=>a+Math.max(b,0),0);
+  const keep=vals.filter(v=>v/tot>0.001).length,V=vecs.slice(0,keep);      // V: list of kept PC axes
+  const Rsc=Xc.map(x=>V.map(v=>dot(x,v)));                                   // PC scores (globally centred)
+  const n1=X1.length,n2=X2.length;
+  const Dd=V.map((_,i)=>V.map((_,j)=>Rsc.reduce((s,r)=>s+r[i]*r[j],0)/(n1+n2-2)));
+  const sigma=Dd.reduce((s,r,i)=>s+r[i],0)/keep;
+  const m1=mean(X1),m2=mean(X2),meanvec=sub(m2,m1);
+  return {V,Dd,sigma,keep,meanvec,m1,m2,mu,X1,X2};
+}
+function chdir(P,g){
+  const {V,Dd,sigma,keep,meanvec}=P;
+  const M=Dd.map((r,i)=>r.map((v,j)=>g*v+(i===j?sigma*(1-g):0)));
+  const z=solve(M,V.map(v=>dot(v,meanvec)));
+  return unit(V.reduce((acc,v,i)=>add(acc,mul(v,z[i])),[0,0,0]));
+}
+
+// ---------- view ----------
+function rotate(p){ // world (x=gene1,y=gene2,z=gene3 up) -> [screenX, depth, screenUp]
+  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  const x=ca*p[0]-sa*p[1],y=sa*p[0]+ca*p[1],z=p[2];
+  return [x,ce*y-se*z,se*y+ce*z];
+}
+const V8=[];for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1])V8.push([i,j,k]);
+const E12=[];for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(Math.abs(V8[a][0]-V8[b][0])+Math.abs(V8[a][1]-V8[b][1])+Math.abs(V8[a][2]-V8[b][2])===2)E12.push([a,b]);
+const f=v=>v.toFixed(1);
+
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!D)return;
+  const S=Math.min(W,H)*0.3,OX=W/2,OY=H*0.52;
+  const P=p=>{const q=rotate(p);return [OX+S*q[0],OY-S*q[2]]},dep=p=>rotate(p)[1];
+  const all=[...D.X1,...D.X2];
+  const h=Math.max(...all.flatMap(x=>sub(x,D.mu).map(Math.abs)))*1.08;
+  const toC=x=>mul(sub(x,D.mu),1/h);                              // isotropic scaling keeps angles true
+  const b=chdir(D,gamma),b0=chdir(D,0),b1=chdir(D,1);
+  const mid=toC(mul(add(D.m1,D.m2),0.5));
+  // plane ∩ cube
+  let poly=[];
+  for(const[a,c]of E12){const da=dot(sub(V8[a],mid),b),dc=dot(sub(V8[c],mid),b);
+    if(da*dc<0){const t=da/(da-dc);poly.push(add(V8[a],mul(sub(V8[c],V8[a]),t)))}}
+  const u=unit(Math.abs(b[2])<0.9?cross(b,[0,0,1]):cross(b,[1,0,0])),w=cross(b,u);
+  poly.sort((p,q)=>Math.atan2(dot(sub(p,mid),w),dot(sub(p,mid),u))-Math.atan2(dot(sub(q,mid),w),dot(sub(q,mid),u)));
+  const far=V8.reduce((bi,v,i)=>dep(v)>dep(V8[bi])?i:bi,0);
+  const line=(p,q,cls)=>{const[a,c]=[P(p),P(q)];return`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(c[0])}" y2="${f(c[1])}" class="${cls}"/>`};
+  let o='';
+  o+=E12.filter(e=>e.includes(far)).map(([a,c])=>line(V8[a],V8[c],'edge back')).join('');
+  if(poly.length>2)o+=`<polygon class="plane" points="${poly.map(p=>P(p).map(f).join(',')).join(' ')}"/>`;
+  const pts=[...D.X1.map(x=>[toC(x),'c1']),...D.X2.map(x=>[toC(x),'c2'])].sort((p,q)=>dep(q[0])-dep(p[0]));
+  const r0=Math.max(4.5,S/34);
+  o+=pts.map(([p,c])=>{const[x,y]=P(p);return`<circle class="pt ${c}" cx="${f(x)}" cy="${f(y)}" r="${f(r0*(1-0.18*dep(p)))}"/>`}).join('');
+  o+=E12.filter(e=>!e.includes(far)).map(([a,c])=>line(V8[a],V8[c],'edge')).join('');
+  const L=0.75,[x0,y0]=P(mid);
+  for(const[v,t]of[[b0,'γ = 0'],[b1,'γ = 1']]){const tip=add(mid,mul(v,L));const[x,y]=P(tip);
+    o+=line(mid,tip,'ghost');o+=`<text class="glbl" x="${f(x+(x>=x0?8:-8))}" y="${f(y-6)}" text-anchor="${x>=x0?'start':'end'}">${t}</text>`}
+  const tip=add(mid,mul(b,L)),[x1,y1]=P(tip);
+  o+=`<line class="bh" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}"/><line class="b" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" marker-end="url(#hd)"/>`;
+  o+=`<circle cx="${f(x0)}" cy="${f(y0)}" r="4.5" style="fill:var(--ink);stroke:var(--halo);stroke-width:1.5"/>`;
+  o+=`<text class="lbl" x="${f(x1+(x1>=x0?12:-12))}" y="${f(y1+(y1<y0?-6:18))}" text-anchor="${x1>=x0?'start':'end'}">b</text>`;
+  // axis triad
+  const tx=W<520?52:72,ty=H-40,AL=W<520?24:30;
+  const labs=[[1,0,0],[0,1,0],[0,0,1]].map((ax,i)=>{const q=rotate(ax),dx=AL*q[0],dy=-AL*q[2],len=Math.hypot(dx,dy);
+    o+=`<line class="ax" x1="${tx}" y1="${ty}" x2="${f(tx+dx)}" y2="${f(ty+dy)}" marker-end="url(#ah)"/>`;
+    return {t:W<520?'g'+(i+1):'Gene '+(i+1),x:len>10?tx+dx+dx/len*20:tx+24,y:len>10?ty+dy+dy/len*12+4:ty+4}});
+  labs.sort((p,q)=>p.y-q.y);for(let i=1;i<3;i++)if(labs[i].y-labs[i-1].y<15&&Math.abs(labs[i].x-labs[i-1].x)<60)labs[i].y=labs[i-1].y+15;
+  o+=labs.map(l=>`<text class="axl" text-anchor="middle" x="${f(l.x)}" y="${f(l.y)}">${l.t}</text>`).join('');
+  svg.innerHTML=`<defs><marker id="hd" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--mute)"/></marker></defs>`+o;
+  panel(b,b0,b1);
+}
+const ang=(a,b)=>Math.acos(Math.min(1,Math.max(-1,dot(a,b))))*180/Math.PI;
+function panel(b,b0,b1){
+  $('gv').textContent=gamma.toFixed(2);
+  $('bars').innerHTML=b.map((v,i)=>{const wpc=Math.abs(v)*50,left=v<0?50-wpc:50;
+    return`<div class="bar"><span>Gene ${i+1}</span><div class="track"><div class="fill" style="left:${left}%;width:${wpc}%;background:var(--planeS)"></div></div><span class="num">${v>=0?'+':'−'}${Math.abs(v).toFixed(3)}</span></div>`}).join('');
+  $('stats').innerHTML=`<span>Angle from mean difference (γ = 0)</span><span>${ang(b,b0).toFixed(1)}°</span><span>Angle from LDA (γ = 1)</span><span>${ang(b,b1).toFixed(1)}°</span><span>Principal components kept</span><span>${D.keep} of 3</span>`;
+  for(const bt of document.querySelectorAll('#presets button'))bt.setAttribute('aria-pressed',String(Math.abs(+bt.dataset.g-gamma)<1e-9));
+}
+function varRows(){
+  $('vars').insertAdjacentHTML('beforeend',[0,1,2].map(i=>`<span class="gn">Gene ${i+1}</span>`+[0,1].map(g=>`<div><label for="v${g}${i}">σ² <b id="vv${g}${i}">${vars[g][i].toFixed(2)}</b></label><input type="range" class="c${g}" id="v${g}${i}" data-g="${g}" data-i="${i}" min="0.05" max="2.5" step="0.05" value="${vars[g][i]}" aria-label="${g?'Treatment':'Control'} variance of gene ${i+1}"></div>`).join('')).join(''));
+}
+varRows();
+$('vars').addEventListener('input',e=>{const t=e.target;if(!t.dataset.g)return;const g=+t.dataset.g,i=+t.dataset.i;vars[g][i]=+t.value;$('vv'+g+i).textContent=vars[g][i].toFixed(2);rebuild(false)});
+$('eqvar').addEventListener('click',()=>{for(const g of[0,1])for(const i of[0,1,2]){vars[g][i]=VAR0;$('v'+g+i).value=VAR0;$('vv'+g+i).textContent=VAR0.toFixed(2)}rebuild(false)});
+function rebuild(view=true){D=prep(makeData());if(view)autoView();draw()}
+$('g').addEventListener('input',e=>{gamma=+e.target.value;draw()});
+$('r').addEventListener('input',e=>{rho=+e.target.value;$('rv').textContent=rho.toFixed(2);rebuild(false)});
+$('n').addEventListener('input',e=>{nPer=+e.target.value;$('nv').textContent=nPer;rebuild()});
+$('resample').addEventListener('click',()=>{seed=(seed*7919+13)%100003;rebuild()});
+$('reset').addEventListener('click',()=>{autoView();draw()});
+$('presets').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;gamma=+bt.dataset.g;$('g').value=gamma;draw()});
+let drag=null;
+fig.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,az,el];fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*0.01;el=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01));draw()});
+fig.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();az+=(e.key==='ArrowLeft'?0.1:e.key==='ArrowRight'?-0.1:0);el=Math.max(-1.3,Math.min(1.3,el+(e.key==='ArrowUp'?0.1:e.key==='ArrowDown'?-0.1:0)));draw()});
+const end=()=>{drag=null};fig.addEventListener('pointerup',end);fig.addEventListener('pointercancel',end);
+const ro=new ResizeObserver(draw);ro.observe(fig);
+rebuild();
+}
+</script>
+</body>
+</html>

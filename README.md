@@ -8,7 +8,7 @@ Use Node 22.13+ (the deployment image uses Node 24). Run `npm ci`, `npm run dev`
 
 ## Deploy to the Ma'ayan Lab cluster
 
-Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.2**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
+Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.3**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
 
 Prerequisites:
 - Docker Desktop/Engine with Compose, plus `sshkube`, `kube-compose`, `kubectl`, and Helm.
@@ -73,3 +73,7 @@ Six user-supplied GMT libraries are bundled unchanged in `public/libraries`: MGI
 The default example is the supplied BioJupies matrix attributed to [GSE88741](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE88741). Its six headers label three melanocyte controls and three melanoma samples; they do not identify the particular melanoma cell line. The original 35,238-gene TSV is retained unchanged in `public/examples/biojupies_example_matrix.txt`. Nonnegative integer values are treated as counts: calculate CPM using totals over all rows, retain CPM >= 1 in at least two samples, then use log2(CPM + 1). This retains 13,782 genes. The prepared matrix and a metadata file documenting totals, group labels and checksums are alongside the original. This illustrative preprocessing is not a reproduction of the publication's analysis.
 
 Run `node scripts/test-libraries.mjs` to verify source checksums, preprocessing, complete results for all libraries, p-value parity, and invalid-library rejection.
+
+## Interactive tutorial and result presentation
+
+The supplied gamma explorer is embedded in compact form in the hero and in full in Tutorial, with self-contained sans-serif red/black/white styling. It uses synthetic data and does not control the analysis gamma setting. CD2 results are separated by coefficient sign into up/down tables and charts, sorted by absolute coefficient and using a shared chart scale, with separate downloads; the complete signature is retained for enrichment. Enrichment bars show −log10(unadjusted p-value), sorted with the table; values below 1e-300 are capped only in the chart and labeled.
