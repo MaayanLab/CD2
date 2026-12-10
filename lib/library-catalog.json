@@ -1,0 +1,50 @@
+[
+  {
+    "id": "MGI_Mammalian_Phenotype_Level_4_2024",
+    "label": "MGI Mammalian Phenotype Level 4 \u00b7 2024",
+    "sets": 5003,
+    "file": "MGI_Mammalian_Phenotype_Level_4_2024.gmt",
+    "sha256": "5e3655cb325ff16440202e4c6ebc26bd5fd76bea0121aa964ee0ad116e0cbd0f",
+    "sourceFilename": "MGI_Mammalian_Phenotype_Level_4_2024 (1).txt"
+  },
+  {
+    "id": "WikiPathways_2024_Human",
+    "label": "WikiPathways Human \u00b7 2024",
+    "sets": 829,
+    "file": "WikiPathways_2024_Human.gmt",
+    "sha256": "f19d9f9ff601da24362a5990dfb95b8df1e1995dd003e3b68c5937f340d92e7e",
+    "sourceFilename": "WikiPathways_2024_Human.txt"
+  },
+  {
+    "id": "KEGG_2026",
+    "label": "KEGG \u00b7 2026",
+    "sets": 352,
+    "file": "KEGG_2026.gmt",
+    "sha256": "ff014e36320a8e4e09962f81ee7a720fb0001d3c349d021c118766b69fd78139",
+    "sourceFilename": "KEGG_2026.txt"
+  },
+  {
+    "id": "GWAS_Catalog_2025",
+    "label": "GWAS Catalog \u00b7 2025",
+    "sets": 2369,
+    "file": "GWAS_Catalog_2025.gmt",
+    "sha256": "f86fae0441dc696b5bbb0e4b9511aefdedb1cf7783509ef803389fc042ecba78",
+    "sourceFilename": "GWAS_Catalog_2025.txt"
+  },
+  {
+    "id": "GO_Biological_Process_2026",
+    "label": "GO Biological Process \u00b7 2026",
+    "sets": 5954,
+    "file": "GO_Biological_Process_2026.gmt",
+    "sha256": "93de35589130a5f4f1571764ec86e209d0f46d53d0ebdf5de5c7d869dd7046da",
+    "sourceFilename": "GO_Biological_Process_2026.txt"
+  },
+  {
+    "id": "ChEA_2022",
+    "label": "ChEA \u00b7 2022",
+    "sets": 757,
+    "file": "ChEA_2022.gmt",
+    "sha256": "10bb67c257920405dab7e5b6c34bb86795937e1bc1362f43f58e83e8e5980a78",
+    "sourceFilename": "ChEA_2022 (1).txt"
+  }
+]

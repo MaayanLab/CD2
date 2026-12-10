@@ -2,7 +2,7 @@ services:
   cd2-app:
     build: .
     platform: linux/amd64
-    image: maayanlab/cd2:2.0.1
+    image: maayanlab/cd2:2.0.2
     environment:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0

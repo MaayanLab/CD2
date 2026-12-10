@@ -37,16 +37,17 @@ export function cd2({genes,matrix,groups,gamma=1}){
  const results=genes.map((gene,i)=>({gene,coefficient:b[i]/norm,meanDifference:mean(ids.filter(j=>groups[j]===2).map(j=>matrix[i][j]))-mean(ids.filter(j=>groups[j]===1).map(j=>matrix[i][j]))})).sort((a,b)=>Math.abs(b.coefficient)-Math.abs(a.coefficient));
  return {method:'CD2',implementation:'GeoDE chdir port; axis=0 standardization; no gene-level significance test',genes:p,samples:n,components:keep.length,gamma,results};
 }
-export function paea2({signature,geneSets}){
+export function paea2({signature,geneSets},{maxGeneSets=500}={}){
  assert(Array.isArray(signature)&&signature.length>=3&&signature.length<=25000,'Provide a complete signature with 3–25,000 genes.');
  assert(signature.every(r=>typeof r.gene==='string'&&r.gene.trim()&&Number.isFinite(r.coefficient)),'Signature requires gene and finite coefficient fields.');
  const names=signature.map(r=>r.gene.toUpperCase());assert(new Set(names).size===names.length,'Duplicate genes in signature.');
- assert(Array.isArray(geneSets)&&geneSets.length>0&&geneSets.length<=500,'Provide 1–500 gene sets.');
+ assert(Array.isArray(geneSets)&&geneSets.length>0&&geneSets.length<=maxGeneSets,`Provide 1–${maxGeneSets} gene sets.`);
  assert(geneSets.every(s=>typeof s.term==='string'&&s.term.trim()&&Array.isArray(s.genes)&&s.genes.length<=25000&&s.genes.every(g=>typeof g==='string')),'Each gene set needs a term and gene array (at most 25,000 entries).');
  assert(new Set(geneSets.map(s=>s.term)).size===geneSets.length,'Gene set terms must be unique.');
  const norm=Math.hypot(...signature.map(r=>r.coefficient));assert(norm>0,'Signature cannot be zero.');const n=names.length;
- const results=geneSets.map(set=>{const members=new Set(set.genes.map(g=>g.split(',')[0].toUpperCase())),overlap=names.filter(g=>members.has(g)),m=overlap.length;let score=0,pValue=1,angle=Math.PI/2;
- if(m>1&&m<n){score=Math.min(1,Math.sqrt(signature.reduce((s,r,i)=>s+(members.has(names[i])?(r.coefficient/norm)**2:0),0)));angle=Math.acos(score);
+ const positions=new Map(names.map((g,i)=>[g,i]));
+ const results=geneSets.map(set=>{const members=new Set(set.genes.map(g=>g.split(',')[0].toUpperCase())),indices=Array.from(members).map(g=>positions.get(g)).filter(i=>i!==undefined).sort((a,b)=>a-b),overlap=indices.map(i=>names[i]),m=overlap.length;let score=0,pValue=1,angle=Math.PI/2;
+ if(m>1&&m<n){score=Math.min(1,Math.sqrt(indices.reduce((s,i)=>s+(signature[i].coefficient/norm)**2,0)));angle=Math.acos(score);
  const constant=Math.log(2/Math.sqrt(2*Math.PI))+n/2*Math.log(n/(n-m))+m/2*Math.log((n-m)/m)+0.5*Math.log(m/(2*n)*(n-m));
  let sum=0;const step=angle/9999;
  for(let i=1;i<10000;i++){const t=i*step;if(t===0)continue;const density=Math.exp(constant+(n-m-1)*Math.log(Math.sin(t))+(m-1)*Math.log(Math.cos(t)));if(Number.isFinite(density))sum+=density*(i===9999?0.5:1)}pValue=Math.min(1,sum*step);
@@ -54,5 +55,5 @@ export function paea2({signature,geneSets}){
  let q=1;for(let i=results.length-1;i>=0;i--){q=Math.min(q,results[i].pValue*results.length/(i+1));results[i].adjustedPValue=q}
  return {method:'PAEA2',implementation:'GeoDE principal angle and approximate null-density integration (10,000 points); BH correction across all supplied sets',results};
 }
-export const schemas={cd2:{type:'object',properties:{genes:{type:'array',items:{type:'string'}},matrix:{type:'array',items:{type:'array',items:{type:'number'}}},groups:{type:'array',items:{type:'integer',enum:[0,1,2]}},gamma:{type:'number',minimum:0,maximum:1,default:1}},required:['genes','matrix','groups'],additionalProperties:false},paea2:{type:'object',properties:{signature:{type:'array',items:{type:'object',properties:{gene:{type:'string'},coefficient:{type:'number'}},required:['gene','coefficient']}},geneSets:{type:'array',items:{type:'object',properties:{term:{type:'string'},genes:{type:'array',items:{type:'string'}}},required:['term','genes']}}},required:['signature','geneSets'],additionalProperties:false}};
+export const schemas={cd2:{type:'object',properties:{genes:{type:'array',items:{type:'string'}},matrix:{type:'array',items:{type:'array',items:{type:'number'}}},groups:{type:'array',items:{type:'integer',enum:[0,1,2]}},gamma:{type:'number',minimum:0,maximum:1,default:1}},required:['genes','matrix','groups'],additionalProperties:false},paea2:{type:'object',properties:{libraryId:{type:'string',description:'Built-in library ID from GET /api/libraries; use instead of geneSets.'},signature:{type:'array',items:{type:'object',properties:{gene:{type:'string'},coefficient:{type:'number'}},required:['gene','coefficient']}},geneSets:{type:'array',items:{type:'object',properties:{term:{type:'string'},genes:{type:'array',items:{type:'string'}}},required:['term','genes']}}},required:['signature'],oneOf:[{required:['libraryId']},{required:['geneSets']}],additionalProperties:false}};
 export async function readBody(request){if(Number(request.headers.get('content-length'))>16000000)throw new Error('Request exceeds 16 MB.');const text=await request.text();assert(text.length<=16000000,'Request exceeds 16 MB.');return JSON.parse(text)}

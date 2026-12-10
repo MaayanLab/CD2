@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {catalog,loadLibrary,runEnrichment} from '../lib/libraries.mjs';
+import {cd2,paea2} from '../lib/analysis.mjs';
+const root=new URL('../',import.meta.url),sha=s=>createHash('sha256').update(s).digest('hex');
+const raw=await readFile(new URL('public/examples/biojupies_example_matrix.txt',root));
+const processed=await readFile(new URL('public/examples/GSE88741_log2_CPM.tsv',root));
+const meta=JSON.parse(await readFile(new URL('public/examples/GSE88741_metadata.json',root),'utf8'));
+assert.equal(sha(raw),meta.rawSha256);assert.equal(sha(processed),meta.processedSha256);
+const parse=text=>text.trim().split(/\r?\n/).slice(1).map(l=>l.split('\t'));
+const original=parse(raw.toString()),rows=parse(processed.toString());assert.equal(original.length,meta.originalRows);assert.equal(rows.length,meta.retainedRows);
+const totals=meta.libraryTotals;let retained=0;
+for(const row of original){const cpm=row.slice(1).map((v,j)=>Number(v)/totals[j]*1e6);if(cpm.filter(v=>v>=1).length<2)continue;const actual=rows[retained++];assert.equal(actual[0],row[0]);cpm.forEach((v,j)=>assert.ok(Math.abs(Number(actual[j+1])-Math.log2(v+1))<1e-9));}assert.equal(retained,rows.length);
+const cd=cd2({genes:rows.map(r=>r[0]),matrix:rows.map(r=>r.slice(1).map(Number)),groups:meta.groups});
+assert.equal(catalog.length,6);
+for(const l of catalog){assert.equal(sha(await readFile(new URL('public/libraries/'+l.file,root))),l.sha256);const {geneSets}=await loadLibrary(l.id);assert.equal(geneSets.length,l.sets);const result=await runEnrichment({signature:cd.results,libraryId:l.id});assert.equal(result.results.length,l.sets);assert.ok(result.results.some(r=>r.tested));assert.ok(result.results.every(r=>Number.isFinite(r.pValue)&&r.adjustedPValue>=r.pValue&&r.adjustedPValue<=1));const subset=paea2({signature:cd.results,geneSets:geneSets.slice(0,3)});for(const row of subset.results){const full=result.results.find(r=>r.term===row.term);assert.equal(full.pValue,row.pValue)}console.log('PASS full library:',l.id,l.sets);}
+await assert.rejects(runEnrichment({signature:cd.results,libraryId:'../source/LICENSE'}),/Unknown/);
+await assert.rejects(runEnrichment({signature:cd.results,libraryId:catalog[0].id,geneSets:[]}),/either/);
+console.log('PASS original checksums, documented example preprocessing, full-library results, subset parity, input rejection.');

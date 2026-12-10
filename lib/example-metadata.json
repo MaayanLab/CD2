@@ -1,0 +1,34 @@
+{
+  "accession": "GSE88741",
+  "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE88741",
+  "originalRows": 35238,
+  "retainedRows": 13782,
+  "samples": [
+    "melanocyte_1",
+    "melanocyte_2",
+    "melanocyte_3",
+    "melanoma_1",
+    "melanoma_2",
+    "melanoma_3"
+  ],
+  "groups": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2
+  ],
+  "libraryTotals": [
+    30975885.0,
+    31409053.0,
+    31184189.0,
+    31916330.0,
+    35218868.0,
+    34771204.0
+  ],
+  "preprocessing": "Treat supplied nonnegative integer values as counts. Compute CPM using all input rows; retain genes with CPM >= 1 in at least 2 samples; transform retained values with log2(CPM + 1).",
+  "sampleMapping": "Groups follow supplied column labels. The file does not identify which melanoma cell line from the study was selected.",
+  "rawSha256": "c48cc727487751ecd8b17418c75e9a88aa1ffd4c586d82379737432f00fa5861",
+  "processedSha256": "84fba8b57b6effd23cbc950af022b2514370ddfb7829238cac8d30477127a35c"
+}

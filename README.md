@@ -8,7 +8,7 @@ Use Node 22.13+ (the deployment image uses Node 24). Run `npm ci`, `npm run dev`
 
 ## Deploy to the Ma'ayan Lab cluster
 
-Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.1**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
+Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.2**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
 
 Prerequisites:
 - Docker Desktop/Engine with Compose, plus `sshkube`, `kube-compose`, `kubectl`, and Helm.
@@ -54,9 +54,9 @@ CD follows upstream column-wise zscore (axis=0), PCA component variance fraction
 
 POST /api/cd2: {genes: string[], matrix: number[][], groups: (0|1|2)[], gamma?: number}. Rows are genes, columns samples; 0 excludes, 1 controls, 2 perturbation. At least two samples in each group. Use preprocessed, normalized expression; no raw-count normalization is provided. Output results include gene, coefficient, and meanDifference in the original input scale.
 
-POST /api/paea2: {signature: {gene,coefficient}[], geneSets: {term,genes:string[]}[]}. Supply the complete measured-gene signature and GMT-derived sets. Output includes score (cosine of principal angle), angleDegrees, overlap, pValue, adjustedPValue, tested, and overlapping genes.
+POST /api/paea2: {signature: {gene,coefficient}[], geneSets: {term,genes:string[]}[]}. Supply the complete measured-gene signature and GMT-derived sets, or use `libraryId` instead of `geneSets`. `GET /api/libraries` lists all six built-in libraries and their checksums. The MCP paea2 tool accepts the same choice. Output includes score (cosine of principal angle), angleDegrees, overlap, pValue, adjustedPValue, tested, and overlapping genes.
 
-POST /mcp supports server/discover, initialize, tools/list and tools/call with tools cd2 and paea2. Access is controlled by Sites hosting. Requests: 16 MB maximum; matrices: 25,000 genes, 48 samples, 300,000 values maximum; libraries: 500 sets maximum. Larger jobs should use the original packages locally. Input data are handled in memory and are not persisted by this application.
+POST /mcp supports server/discover, initialize, tools/list and tools/call with tools cd2 and paea2. Access is controlled by Sites hosting. Requests: 16 MB maximum; matrices: 25,000 genes, 48 samples, 300,000 values maximum; custom libraries: 500 sets maximum; built-in selections evaluate all sets. Larger jobs should use the original packages locally. Input data are handled in memory and are not persisted by this application.
 
 ## Validation
 
@@ -65,3 +65,11 @@ POST /mcp supports server/discover, initialize, tools/list and tools/call with t
 ## Original private preview
 
 `.openai/hosting.json` identifies the original Sites preview, which remains separate from this Kubernetes deployment. Publishing to GitHub does not deploy either host automatically. The production Docker build excludes the Sites manifest and local runtime state. R and Python sections link to existing GeoDE packages; this project does not publish new package versions.
+
+## Built-in libraries and study example
+
+Six user-supplied GMT libraries are bundled unchanged in `public/libraries`: MGI Mammalian Phenotype Level 4 2024 (5,003 sets), WikiPathways Human 2024 (829), KEGG 2026 (352), GWAS Catalog 2025 (2,369), GO Biological Process 2026 (5,954), and ChEA 2022 (757). The catalog records source filenames and SHA-256 hashes. These are fixed snapshots, not automatically updated downloads. Source-dataset rights remain with their respective providers; the application code license does not relicense these data. No ortholog conversion is performed. Multiple-testing correction includes every term in the selected library.
+
+The default example is the supplied BioJupies matrix attributed to [GSE88741](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE88741). Its six headers label three melanocyte controls and three melanoma samples; they do not identify the particular melanoma cell line. The original 35,238-gene TSV is retained unchanged in `public/examples/biojupies_example_matrix.txt`. Nonnegative integer values are treated as counts: calculate CPM using totals over all rows, retain CPM >= 1 in at least two samples, then use log2(CPM + 1). This retains 13,782 genes. The prepared matrix and a metadata file documenting totals, group labels and checksums are alongside the original. This illustrative preprocessing is not a reproduction of the publication's analysis.
+
+Run `node scripts/test-libraries.mjs` to verify source checksums, preprocessing, complete results for all libraries, p-value parity, and invalid-library rejection.
