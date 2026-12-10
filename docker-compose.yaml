@@ -1,0 +1,31 @@
+services:
+  cd2-app:
+    build: .
+    platform: linux/amd64
+    image: maayanlab/cd2:2.0.1
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    x-kubernetes:
+      annotations:
+        maayanlab.cloud/ingress: https://cd2.k8s.maayanlab.cloud
+x-kubernetes:
+  name: cd2

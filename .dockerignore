@@ -1,0 +1,16 @@
+.git
+node_modules
+.next
+.vinext
+.wrangler
+.sites-runtime
+.openai
+dist
+work
+outputs
+.env*
+.dev.vars*
+*.pem
+*.key
+*.tar.gz
+.DS_Store

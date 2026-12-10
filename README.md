@@ -2,9 +2,47 @@
 
 A combined web application for Characteristic Direction differential expression analysis and Principal Angle Enrichment Analysis. Includes a responsive React/Vinext interface, server REST endpoints, stateless MCP, tutorials, package references, and TSV exports.
 
-## Run
+## Run locally
 
-Use Node 22.13+ (tested with Node 24). Run `npm install`, then `npm run dev`. Run `npm run build` for the Cloudflare Worker build. Hosting configuration is in `.openai/hosting.json`; `worker/index.ts` is the server entry.
+Use Node 22.13+ (the deployment image uses Node 24). Run `npm ci`, `npm run dev`, and open http://localhost:3000. For production Node hosting run `npm run build` then `npm start`. The production build uses Next.js standalone output; Cloudflare preview scripts remain available as `dev:sites`, `build:sites`, and `start:sites`.
+
+## Deploy to the Ma'ayan Lab cluster
+
+Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.1**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
+
+Prerequisites:
+- Docker Desktop/Engine with Compose, plus `sshkube`, `kube-compose`, `kubectl`, and Helm.
+- Docker Hub login authorized to push `maayanlab/cd2`. Run `docker login` locally; never commit credentials.
+- Lab administrator authorization for your GitHub SSH public key. Confirm the cluster SSH host fingerprint with the administrator before trusting a new host.
+
+```bash
+# Configure access once; substitute your lowercase GitHub username if different.
+sshkube install -s ssh.k8s.maayanlab.cloud -u avimaayan
+
+# Build and verify the actual Linux production container.
+docker compose build
+docker compose up -d --wait
+npm run test:server
+
+# Publish, review the cluster diff, and deploy.
+docker compose push
+sshkube run kube-compose diff
+sshkube run kube-compose up
+sshkube run kube-compose ps
+sshkube run kube-compose logs cd2-app
+
+# Check the deployed service.
+TEST_BASE_URL=https://cd2.k8s.maayanlab.cloud npm run test:server
+
+# Stop only the local test container when done.
+docker compose down
+```
+
+The compose file requests 0.25 CPU / 256 MB and limits the service to 2 CPU / 1 GB as initial deployment settings, not load-tested capacity guarantees. It declares port 3000, a health check, and the lab's HTTPS ingress annotation. The runtime runs as the unprivileged `node` user. The ingress must permit the documented 16 MB request limit and analysis execution time. Public traffic capacity and ingress behavior must be checked after cluster access is available.
+
+For updates, increment the image tag (e.g. `kube-compose version cd2-app patch`), rebuild, test, push, review `diff`, and run `up`. Keep previous image versions for `sshkube run kube-compose rollback`.
+
+Cluster guide: https://docs.k8s.maayanlab.cloud/deploy
 
 ## Methods and licensing
 
@@ -22,8 +60,8 @@ POST /mcp supports server/discover, initialize, tools/list and tools/call with t
 
 ## Validation
 
-`node test-analysis.mjs` checks normalization, direction reversal and input rejection. Compared against upstream GeoDE on a 100-gene, 8-sample fixture with gamma 0, 0.5 and 1: maximum CD coefficient absolute error 1.29e-15; PAEA p-value differences <1e-9. This is numerical parity testing, not biological benchmarking. Browser-tested example CD2 -> PAEA2 handoff and results. MCP tools/list verified.
+`node test-analysis.mjs` checks normalization, direction reversal and input rejection. Compared against upstream GeoDE on a 100-gene, 8-sample fixture with gamma 0, 0.5 and 1: maximum CD coefficient absolute error 1.29e-15; PAEA p-value differences <1e-9. This is numerical parity testing, not biological benchmarking. Browser-tested example CD2 -> PAEA2 handoff and results. Production linux/amd64 container tests verify health, HTML and client assets, both numerical API results, MCP tools/list and tools/call, and invalid-input HTTP 400 responses.
 
-## Deployment
+## Original private preview
 
-The included Sites manifest points to the new private preview; it does not replace maayanlab.net. To deploy to another host, configure the Worker build for that host and its access policy. R and Python sections link to existing GeoDE packages; this project does not publish new package versions.
+`.openai/hosting.json` identifies the original Sites preview, which remains separate from this Kubernetes deployment. Publishing to GitHub does not deploy either host automatically. The production Docker build excludes the Sites manifest and local runtime state. R and Python sections link to existing GeoDE packages; this project does not publish new package versions.

@@ -28,8 +28,7 @@
       ]
     },
     "types": [
-      "node",
-      "@cloudflare/workers-types"
+      "node"
     ]
   },
   "include": [
@@ -47,6 +46,11 @@
     ".wrangler",
     ".sites-runtime",
     "outputs",
-    "work"
+    "work",
+    "scripts/vite",
+    "vite.config.ts",
+    "worker",
+    "components/ui",
+    "hooks"
   ]
 }
