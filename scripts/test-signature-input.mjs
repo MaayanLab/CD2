@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {parseSignature} from '../lib/signature-input.mjs';
+import {paea2} from '../lib/analysis.mjs';
+const expected=[{gene:'A',coefficient:1},{gene:'B',coefficient:-2},{gene:'C',coefficient:0}];
+assert.deepEqual(parseSignature('gene,coefficient\nA,1\nB,-2\nC,0'),expected);
+assert.deepEqual(parseSignature('A\t1\nB\t-2\nC\t0'),expected);
+assert.deepEqual(parseSignature('\uFEFF"score","gene",extra\n1,"A",x\n-2,"B",x\n0,"C",x'),expected);
+for(const bad of ['', 'gene,weight\nA,1\nB,2', 'A,1\nB,2\na,3','A,0\nB,0\nC,0','A,1\nB,NaN\nC,2','A,1\nB,\nC,2','gene,pvalue\nA,.1\nB,.2\nC,.3'])assert.throws(()=>parseSignature(bad));
+const signature=parseSignature(fs.readFileSync('public/examples/standalone-signature.tsv','utf8'));
+const result=paea2({signature,geneSets:[{term:'Interferon example',genes:['STAT1','STAT2','IRF1','IRF9']}]});
+assert.equal(result.results[0].tested,true);assert(Number.isFinite(result.results[0].pValue));
+console.log('PASS standalone signature parsing, validation, and PAEA2 without CD2');

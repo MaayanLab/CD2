@@ -8,7 +8,7 @@ Use Node 22.13+ (the deployment image uses Node 24). Run `npm ci`, `npm run dev`
 
 ## Deploy to the Ma'ayan Lab cluster
 
-Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.3**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
+Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.4**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
 
 Prerequisites:
 - Docker Desktop/Engine with Compose, plus `sshkube`, `kube-compose`, `kubectl`, and Helm.
@@ -76,4 +76,6 @@ Run `node scripts/test-libraries.mjs` to verify source checksums, preprocessing,
 
 ## Interactive tutorial and result presentation
 
-The supplied gamma explorer is embedded in compact form in the hero and in full in Tutorial, with self-contained sans-serif red/black/white styling. It uses synthetic data and does not control the analysis gamma setting. CD2 results are separated by coefficient sign into up/down tables and charts, sorted by absolute coefficient and using a shared chart scale, with separate downloads; the complete signature is retained for enrichment. Enrichment bars show −log10(unadjusted p-value), sorted with the table; values below 1e-300 are capped only in the chart and labeled.
+The supplied gamma explorer is rendered directly in the page by a client component (no tutorial iframe), in compact form in the hero and in full in Tutorial, with self-contained sans-serif red/black/white styling. It uses synthetic data and does not control the analysis gamma setting. CD2 results are separated by coefficient sign into up/down tables and charts, sorted by absolute coefficient and using a shared chart scale, with separate downloads; the complete signature is retained for enrichment. Enrichment bars show −log10(unadjusted p-value), sorted with the table; values below 1e-300 are capped only in the chart and labeled.
+
+Standalone PAEA2: select Enrichment and upload or paste a complete weighted signature, without running CD2. TSV/CSV inputs support optional headers (gene plus coefficient/weight/score/logFC/log2FoldChange/stat); the UI validates missing/nonfinite weights, duplicates and empty signatures. A synthetic standalone example is provided. The existing CD2 handoff explicitly selects the session signature. Native tutorial instances have scoped styles, unique control and SVG IDs, independent controls, and effect cleanup.
