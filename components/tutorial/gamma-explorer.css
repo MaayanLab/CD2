@@ -3,8 +3,8 @@
 .gamma-explorer *{box-sizing:border-box;min-width:0}
 .gamma-explorer{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
 .gamma-explorer .band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
-.gamma-explorer h3{font:600 clamp(30px,4vw,44px)/1.05 Arial,Helvetica,sans-serif;margin:0 0 10px;text-wrap:balance}
-.gamma-explorer .lede{color:var(--mute);max-width:68ch;margin:0 0 22px;font-size:17px}
+.gamma-explorer h3{font-family:inherit;color:var(--black);margin:0 0 10px}
+.gamma-explorer .lede{font-family:inherit;color:var(--black);max-width:68ch;margin:0 0 22px;font-size:15px;line-height:1.55}
 .gamma-explorer .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
 .gamma-explorer .grid>div:first-child{position:sticky;top:12px}
 @media(max-width:1000px){

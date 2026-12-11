@@ -8,7 +8,7 @@ Use Node 22.13+ (the deployment image uses Node 24). Run `npm ci`, `npm run dev`
 
 ## Deploy to the Ma'ayan Lab cluster
 
-Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.4**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
+Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.5**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
 
 Prerequisites:
 - Docker Desktop/Engine with Compose, plus `sshkube`, `kube-compose`, `kubectl`, and Helm.
