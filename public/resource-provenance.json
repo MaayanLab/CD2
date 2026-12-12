@@ -1,0 +1,26 @@
+{
+  "repository": "MaayanLab/maayanlab-hackathon-2026-cd2",
+  "revision": "cb40c0ed76dafe0abdf1a68b2254c76cf44d3124",
+  "retrieved": "2026-12-11",
+  "notes": "Notebook exported by source authors; saved outputs not re-executed. Benchmark reports not rerun. Site displays original figures in monochrome; downloads preserve originals. Two tutorial prose corrections clarify coefficient signs and archived GeoDE. Package snapshots retain original source metadata.",
+  "assets": {
+    "packages/pycd2-0.0.4.tar.gz": "8f8cf7c618fdb3aed2313c066c2d3f7327ed90b78b89a08516dbee3fd6d238f6",
+    "packages/rcd2-0.0.4.tar.gz": "22d27dbdb57bc34079e72356af8bac85d2f6e379bb42d17cbd380df418dd5e5a",
+    "packages/pypaea-0.0.1.tar.gz": "5321287dfb96f62e16d34a2c22084fde6f49a02735f88711ad3ff89676a3c38d",
+    "benchmarks/source-summary.md": "60ae014bd3ca1f8cf6ea4a5a3e015cf8bd747481770cf0d85295f7ab1b815aa7",
+    "benchmarks/rummageo.png": "5b4b480c497e366c24a40c1dbb654b921eddaaf845468baa8333b6f21bdf47de",
+    "benchmarks/source-report.md": "f55606234f45465922399bfbc5af5f3631c82c97b87c6f475042d97abeaa4890",
+    "benchmarks/microarray.png": "3c55fccb37bbbec3349223212ee4e1cf6f0cefb9012ded9c32e22b4b788ac62f",
+    "benchmarks/correlated-counts.png": "47dc80b2bad2b520839f6a69e4309e4143dc59a3e2c727bfbed9a0040a920293",
+    "benchmarks/rnaseq.png": "7cf2554807dda72a98b959edb4d90f05e41b668efac78ec583cb2ca39fa52aae",
+    "tutorials/cd-tutorial/cell60-0.png": "be1457a84295613ca9744290b4621247afeb5d8ebadb505755f710c13740af83",
+    "tutorials/cd-tutorial/cell62-0.png": "8f5f5b2fdaa18dadf36c120dd0585a0eed8627a03edbe6160a0f5917d9acddfd",
+    "tutorials/cd-tutorial/cell61-0.png": "108aa7f8ada5ce288b46d5b4f22a984e34739af77b12cb418b9a08fe24416542",
+    "tutorials/cd-tutorial/cell70-1.png": "9966c1dd8f7ec23eea9d81ae4af067e9bab42f9dd9adbbb329cf6393545eb854",
+    "tutorials/cd-tutorial/build-dataset.ipynb": "52fe190d7798819f38a69e2718130ea0537f64f58990e3b83a26148cc8b88a22",
+    "tutorials/cd-tutorial/cd-tutorial.ipynb": "3f0d25fa2d7e6fff057ebadbf213e3406845aa4395f1314de503b4d88269e928",
+    "tutorials/cd-tutorial/cell68-0.png": "cd963934dac4dfeec3c9b46fa21017b5872945eb5478f3719c3c198f71a1ab1d",
+    "tutorials/cd-tutorial/cell32-0.png": "45e88055e287acd13d960e5bae67387a082373880d653803bc9b5594d76131bf",
+    "tutorials/cd-tutorial/data/GSE139377_IL1B.h5ad": "e3a6493c251b3f73c44fcae7f367e26009ac2aef385c26bb34cba5e2c0b8fa3d"
+  }
+}

@@ -14,3 +14,5 @@ outputs
 *.key
 *.tar.gz
 .DS_Store
+!public/packages/*.tar.gz
+tmp

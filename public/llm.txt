@@ -1,0 +1,80 @@
+# CD2 + PAEA2
+
+> Public research workspace for Characteristic Direction gene ranking and Principal Angle Enrichment Analysis. Maintained for the Ma'ayan Lab and Mount Sinai Center for Bioinformatics, Icahn School of Medicine at Mount Sinai.
+
+Base URL: https://cd2.k8s.maayanlab.cloud
+Resource version: 2.0.6
+Updated: 2026-12-11
+This file is also available at /llms.txt.
+
+## Pages and downloadable documentation
+- [Analysis workspace](https://cd2.k8s.maayanlab.cloud/#workspace): CD2 expression analysis or independent PAEA2 enrichment.
+- [Notebook tutorial](https://cd2.k8s.maayanlab.cloud/tutorial): ten pages with saved code, tables, and figures; not an executable Python runtime.
+- [Package installation](https://cd2.k8s.maayanlab.cloud/#packages): Python pycd2/pypaea and R rcd2.
+- [Benchmarks](https://cd2.k8s.maayanlab.cloud/#benchmarks): attributed benchmark reports, figures, legends, limitations.
+- [Resource paper PDF](https://cd2.k8s.maayanlab.cloud/paper/cd2-resource-paper.pdf): draft manuscript; authorship pending confirmation.
+- [Resource paper text](https://cd2.k8s.maayanlab.cloud/paper/cd2-resource-paper.md)
+- [Provenance](https://cd2.k8s.maayanlab.cloud/resource-provenance.json): source revision, checksums, content adaptations.
+- [Application source](https://github.com/MaayanLab/CD2)
+
+## REST API
+All endpoint paths below are relative to the base URL. Send JSON with Content-Type: application/json. Endpoints are public; no application authentication is required. Invalid analysis input returns HTTP 400. Request bodies are limited to 16 MB. The application processes input in memory and does not persist uploads; this is not a statement about infrastructure logs.
+
+GET /api/health
+GET /api/libraries
+Returns the available built-in libraries. Use their IDs as libraryId below.
+
+POST /api/cd2
+Body: {"genes":["GENE1","GENE2","GENE3"],"matrix":[[1,2,3,4],[2,1,4,3],[3,4,2,1]],"groups":[1,1,2,2],"gamma":1}
+- Matrix rows are genes; columns are samples. genes must be unique and match matrix rows.
+- groups: 0 excludes a sample; 1 is control; 2 is perturbation. At least two included samples per group.
+- Supply normalized, preferably log-transformed values. Raw-count normalization is not automatic.
+- Limits: 25,000 genes, 48 samples, 300,000 matrix values. Values must be finite; invalid or degenerate samples are rejected.
+- gamma is in [0,1], default 1; lower values increase isotropic shrinkage.
+- Returns results with gene, coefficient, meanDifference, plus analysis metadata. Rows are ranked by absolute coefficient.
+- Coefficients are multivariate weights, not gene-level p-values or guaranteed marginal fold-change signs.
+
+POST /api/paea2
+Body: {"signature":[{"gene":"GENE1","coefficient":0.8},{"gene":"GENE2","coefficient":0.5},{"gene":"GENE3","coefficient":-0.1}],"geneSets":[{"term":"Example","genes":["GENE1","GENE2"]}]}
+Alternatively supply "libraryId":"KEGG_2026" instead of geneSets.
+- No preceding CD2 run is required. Supply a complete weighted signature with 3-25,000 unique genes and finite weights, not a filtered top-gene list. At least one weight must be nonzero.
+- Gene identifiers are matched case-insensitively. No species or ortholog conversion is performed.
+- Custom geneSets: at most 500. Built-in libraries: at most 10,000 sets.
+- Returns term, overlap, score (cosine of principal angle), angleDegrees, pValue, adjustedPValue, tested, and overlapping genes. Results are sorted by raw pValue.
+- Sets with fewer than two overlapping genes or covering the whole signature are not tested.
+- PAEA is sign-insensitive: mixed positive and negative coefficients can contribute to the same enriched set. It does not establish pathway activation or inhibition.
+- BH adjustment includes all supplied sets. Plotting uses -log10(raw p); values below 1e-300 are capped only in the display.
+
+## MCP
+POST /mcp uses a stateless JSON-RPC/Streamable HTTP interface.
+Discovery example: {"jsonrpc":"2.0","id":1,"method":"tools/list"}
+Call example: {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"paea2","arguments":{"signature":[{"gene":"GENE1","coefficient":0.8},{"gene":"GENE2","coefficient":0.5},{"gene":"GENE3","coefficient":-0.1}],"geneSets":[{"term":"Example","genes":["GENE1","GENE2"]}]}}}
+Tools cd2 and paea2 share the REST engine and validation. Discover tool schemas rather than inventing arguments.
+
+## Built-in library snapshots
+MGI_Mammalian_Phenotype_Level_4_2024: 5003 sets
+WikiPathways_2024_Human: 829 sets
+KEGG_2026: 352 sets
+GWAS_Catalog_2025: 2369 sets
+GO_Biological_Process_2026: 5954 sets
+ChEA_2022: 757 sets
+These are static snapshots, not live updates. /api/libraries provides filenames and IDs.
+
+## Package snapshots and implementation differences
+Python 3.9+: python -m pip install https://cd2.k8s.maayanlab.cloud/packages/pycd2-0.0.4.tar.gz https://cd2.k8s.maayanlab.cloud/packages/pypaea-0.0.1.tar.gz
+R: install.packages("https://cd2.k8s.maayanlab.cloud/packages/rcd2-0.0.4.tar.gz", repos=NULL, type="source")
+These are source snapshots, not claims of published PyPI/CRAN releases. Upstream package licensing/release work is unfinished.
+- pycd2/rcd2 standardize each gene across samples by default. normalize_genes=False (Python) or FALSE (R) disables this.
+- The deployed web engine instead standardizes each sample across genes, following older Python GeoDE.
+- pypaea uses an exact beta-distribution tail; web PAEA2 retains approximate numerical integration with 10,000 points.
+- Do not promise identical coefficients or p-values across these implementations.
+- CD-ext and external co-expression benchmark variants are not available in the web analysis endpoint.
+
+## Tutorial and evidence boundaries
+The notebook uses GSE139377, 106 samples from 53 paired donors, and saved outputs from pycd2 0.0.3/pypaea 0.0.1. It runs locally in Python; it exceeds web sample limits. Its two-group CD analysis does not model donor pairing. The web matrix example is separate: a six-sample GSE88741 BioJupies matrix transformed to log2(CPM+1).
+The interactive gamma explorer is synthetic and does not change submitted analysis settings.
+Benchmark reports are integrated at revision cb40c0ed76dafe0abdf1a68b2254c76cf44d3124. They were produced in two agent-assisted studies and were not rerun for this resource update. Different CD versions, datasets and metrics must not be combined as one leaderboard. ChIP-seq target recovery is a silver standard with expression-level confounding, not a test of DEG p-value calibration. There is no demonstrated universal CD superiority over limma or DESeq2.
+
+## Primary method references
+Clark et al. 2014. The characteristic direction. https://doi.org/10.1186/1471-2105-15-79
+Clark et al. 2015. Principal Angle Enrichment Analysis. https://doi.org/10.1109/BIBM.2015.7359689

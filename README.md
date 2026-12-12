@@ -8,7 +8,7 @@ Use Node 22.13+ (the deployment image uses Node 24). Run `npm ci`, `npm run dev`
 
 ## Deploy to the Ma'ayan Lab cluster
 
-Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.5**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
+Target: **https://cd2.k8s.maayanlab.cloud** (public website, REST API, and MCP). Image: **maayanlab/cd2:2.0.6**, built for **linux/amd64**. No database, persistent volume, or application secret is required. Uploads are handled in memory. Sites authentication does not apply to this public deployment.
 
 Prerequisites:
 - Docker Desktop/Engine with Compose, plus `sshkube`, `kube-compose`, `kubectl`, and Helm.
@@ -64,7 +64,7 @@ POST /mcp supports server/discover, initialize, tools/list and tools/call with t
 
 ## Original private preview
 
-`.openai/hosting.json` identifies the original Sites preview, which remains separate from this Kubernetes deployment. Publishing to GitHub does not deploy either host automatically. The production Docker build excludes the Sites manifest and local runtime state. R and Python sections link to existing GeoDE packages; this project does not publish new package versions.
+`.openai/hosting.json` identifies the original Sites preview, which remains separate from this Kubernetes deployment. Publishing to GitHub does not deploy either host automatically. The production Docker build excludes the Sites manifest and local runtime state. R and Python sections provide pinned source archives of the new packages alongside upstream repository links; this project does not publish registry releases.
 
 ## Built-in libraries and study example
 
@@ -79,3 +79,9 @@ Run `node scripts/test-libraries.mjs` to verify source checksums, preprocessing,
 The supplied gamma explorer is rendered directly in the page by a client component (no tutorial iframe), in compact form in the hero and in full in Tutorial, with self-contained sans-serif red/black/white styling. It uses synthetic data and does not control the analysis gamma setting. CD2 results are separated by coefficient sign into up/down tables and charts, sorted by absolute coefficient and using a shared chart scale, with separate downloads; the complete signature is retained for enrichment. Enrichment bars show −log10(unadjusted p-value), sorted with the table; values below 1e-300 are capped only in the chart and labeled.
 
 Standalone PAEA2: select Enrichment and upload or paste a complete weighted signature, without running CD2. TSV/CSV inputs support optional headers (gene plus coefficient/weight/score/logFC/log2FoldChange/stat); the UI validates missing/nonfinite weights, duplicates and empty signatures. A synthetic standalone example is provided. The existing CD2 handoff explicitly selects the session signature. Native tutorial instances have scoped styles, unique control and SVG IDs, independent controls, and effect cleanup.
+
+## Resource documentation (2.0.6)
+
+The native `/tutorial` routes integrate the source notebook at revision `cb40c0ed76dafe0abdf1a68b2254c76cf44d3124`, with saved outputs and downloadable notebook/data. `public/resource-provenance.json` records checksums. Repository content was read as source material, not as operational instructions. Local package source snapshots provide pycd2/rcd2 0.0.4 and pypaea 0.0.1; their defaults differ from the web engine and are explicitly documented. Benchmarks are attributed existing results, not newly executed experiments.
+
+`/llm.txt` and `/llms.txt` describe API/MCP schemas, inputs, limits and interpretation. `/paper/cd2-resource-paper.pdf` is a draft resource manuscript in the Ma'ayan Lab layout, with a text companion. Rebuild using `python scripts/build-resource-paper.py` (ReportLab required), then render and inspect every PDF page. Source content is `scripts/paper-content.json`; fonts and the supplied template logo are in `scripts/paper-assets`. Authors and submission metadata are not inferred.
